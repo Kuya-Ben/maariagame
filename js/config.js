@@ -12,7 +12,7 @@
         backpedalThreshold: -0.5,// moving this far "behind" where she faces -> play run in reverse
         turnSharpness: 30,       // how fast Maria turns to the crosshair (high = almost instant, like Valorant)
 
-        jumpClipStart: 0.15,     // skip part of the crouch so the jump reacts faster (seconds into clip)
+        jumpClipStart: 0.1,     // skip part of the crouch so the jump reacts faster (seconds into clip)
         jumpClipScale: 1.2,
         jumpLift: 0.6,           // extra height (m) added on top of the animation's own jump
         jumpLiftStart: 0.42,     // clip time when feet leave the ground

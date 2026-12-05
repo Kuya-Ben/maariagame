@@ -23,6 +23,8 @@
             this.lastAttack = 0
             this.el.classList.add('enemy', 'boss')
             this.el.setAttribute('scale', '2.6 2.6 2.6')
+            // Ipakita ang boss health sa ibabaw nito, gaya ng ibang kalaban.
+            this.healthBar = GAME.createEnemyHealthBar(this.el, { width: 1.8, height: 0.18, headOffset: 0.45 })
             this.onModelLoaded = (event) => this.setupModel(
                 event.detail.model,
                 event.detail.animations || event.detail.gltf?.animations
@@ -93,6 +95,10 @@
             // I-update ang animation at subukang muli ang model setup kung nauna ang event listener.
             const dt = Math.min(deltaMs / 1000, 0.05)
             if (this.mixer) this.mixer.update(dt)
+            if (this.healthBar && !this.dead && time >= (this.nextBarUpdate || 0)) {
+                this.nextBarUpdate = time + 200
+                this.healthBar.update(this.health, this.data.hp, false)
+            }
             // Retry once A-Frame has finished attaching the glTF object. This
             // also covers model-loaded events emitted before this component's
             // listener is installed on some A-Frame builds.
@@ -141,6 +147,7 @@
         die() {
             // Ibigay ang mana at abisuhan ang eksena, saka patugtugin ang death animation bago maglinis.
             this.dead = true
+            this.healthBar.update(0, this.data.hp, true)
             if (this.state.current) this.state.current.stop()
             const hero = GAME.Hero
             if (hero) hero.addMana(this.data.manaReward)
@@ -163,6 +170,7 @@
             // Idempotent cleanup: alisin ang event listener, animation resources at entity.
             if (this.removed) return
             this.removed = true
+            if (this.healthBar) this.healthBar.dispose()
             this.el.removeEventListener('model-loaded', this.onModelLoaded)
             if (this.mixer) {
                 this.mixer.removeEventListener('finished', this.onAnimationFinished)
